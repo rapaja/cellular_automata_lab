@@ -8,3 +8,7 @@ dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.5.4",
 ]
+
+[project.urls]
+Homepage = "https://github.com/rapaja/cellular_automata_lab"
+Repository = "https://github.com/rapaja/cellular_automata_lab"
