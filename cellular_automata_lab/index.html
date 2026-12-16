@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4ef">
+    <title>Cellular Automata Lab</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header class="page-header">
+      <a class="wordmark" href="./">CELLULAR AUTOMATA <span>LAB</span></a>
+      <p>Small local rules. Unexpected forms.</p>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">A hands-on simulation studio</p>
+          <h1>Make a world.<br><em>Watch it change.</em></h1>
+        </div>
+        <p class="intro-copy">
+          Set up a grid, draw a starting pattern, and explore how local rules
+          shape the whole system.
+        </p>
+      </section>
+
+      <section class="workspace" aria-label="Cellular automata simulator">
+        <div class="board-panel">
+          <div class="board-heading">
+            <div>
+              <p class="eyebrow">Simulation</p>
+              <h2 id="model-title">Conway's Game of Life</h2>
+            </div>
+            <div class="generation" aria-live="polite">
+              <span>GENERATION</span>
+              <strong id="generation">0</strong>
+            </div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas
+              id="grid"
+              width="720"
+              height="720"
+              tabindex="0"
+              role="img"
+              aria-label="Editable cellular automaton grid. Click a cell to cycle its state or drag to paint. Use arrow keys to navigate, Enter to cycle, and Space to paint."
+            ></canvas>
+            <button
+              id="resize-grid"
+              class="resize-handle"
+              type="button"
+              aria-label="Resize the grid display. Drag this corner or use the arrow keys."
+              title="Drag to resize the grid display"
+            ><span aria-hidden="true">↘</span></button>
+          </div>
+          <p class="resize-hint">
+            Drag the lower-right corner or focus it and use arrow keys to resize. Home restores fit; rows and columns change cell count.
+          </p>
+
+          <div class="board-toolbar">
+            <div class="playback">
+              <button id="run" class="button button-primary" type="button">Run</button>
+              <button id="step" class="button" type="button">Step</button>
+              <button id="reset" class="button" type="button">Reset</button>
+              <button id="clear" class="button button-quiet" type="button">Clear</button>
+            </div>
+            <label class="compact-control">
+              <span>Speed</span>
+              <input id="speed" type="range" min="1" max="20" value="8">
+              <output id="speed-value" for="speed">8 steps/s</output>
+            </label>
+          </div>
+
+          <div class="board-footer">
+            <div id="legend" class="legend" aria-label="Cell states"></div>
+            <p id="status" role="status">Click a cell to cycle its state, or drag to paint with the selected state. Use arrow keys to move, Enter to cycle, and Space to paint.</p>
+          </div>
+        </div>
+
+        <aside class="control-panel">
+          <section class="control-section">
+            <div class="section-title">
+              <span class="section-number">01</span>
+              <h3>Choose a model</h3>
+            </div>
+            <label class="field">
+              <span>Preset</span>
+              <select id="model">
+                <option value="life">Conway's Game of Life</option>
+                <option value="growth">Single-seed growth</option>
+                <option value="schelling">Schelling / majority</option>
+                <option value="aging">Aging growth (discrete)</option>
+                <option value="custom">Build your own rules</option>
+              </select>
+            </label>
+            <p id="model-description" class="help"></p>
+            <div id="growth-controls" class="growth-controls" hidden>
+              <label class="field">
+                <span>Growth neighborhood</span>
+                <select id="growth-neighborhood">
+                  <option value="moore">Moore (8)</option>
+                  <option value="von-neumann">von Neumann (4)</option>
+                  <option value="moore-von-neumann">Moore–von Neumann (12)</option>
+                  <option value="diagonal">Diagonal von Neumann (4)</option>
+                  <option value="h">H-shaped (6)</option>
+                  <option value="asymmetric">Asymmetric (6)</option>
+                </select>
+              </label>
+              <div class="field-row field-row-spaced">
+                <label class="field">
+                  <span>Neighbor condition</span>
+                  <select id="growth-condition">
+                    <option value="exact">Exactly n</option>
+                    <option value="range">1 to n</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>n</span>
+                  <input id="growth-threshold" type="number" min="1" max="24" step="1" value="1">
+                </label>
+              </div>
+            </div>
+          </section>
+
+          <section class="control-section">
+            <div class="section-title">
+              <span class="section-number">02</span>
+              <h3>Set up the grid</h3>
+            </div>
+            <div class="field-row">
+              <label class="field">
+                <span>Columns</span>
+                <input id="columns" type="number" min="12" max="100" step="1" value="48">
+              </label>
+              <label class="field">
+                <span>Rows</span>
+                <input id="rows" type="number" min="12" max="100" step="1" value="48">
+              </label>
+            </div>
+            <button id="apply-size" class="button button-wide" type="button">Apply grid size</button>
+            <div class="field-row field-row-spaced">
+              <label class="field">
+                <span>Boundary</span>
+                <select id="boundary">
+                  <option value="fixed">Fixed / outside is empty</option>
+                  <option value="wrap">Wrap around</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Update order</span>
+                <select id="update-mode">
+                  <option value="synchronous">Synchronous</option>
+                  <option value="inPlace">In-place, row by row</option>
+                </select>
+              </label>
+            </div>
+            <label class="check-field">
+              <input id="freeze-edges" type="checkbox">
+              <span>Keep edge cells unchanged</span>
+            </label>
+            <div class="field field-row-spaced">
+              <span id="brush-label">Paint cells as</span>
+              <div id="brush-picker" class="brush-picker" role="radiogroup" aria-labelledby="brush-label"></div>
+            </div>
+            <div class="field-row field-row-spaced">
+              <label class="field">
+                <span>Random seed</span>
+                <input id="seed" type="number" min="0" max="4294967295" step="1" value="42">
+              </label>
+              <label class="field">
+                <span>Growth chance</span>
+                <input id="probability" type="number" min="0" max="1" step="0.05" value="1">
+              </label>
+            </div>
+            <button id="randomize" class="button button-wide" type="button">Randomize cells</button>
+          </section>
+
+          <section id="custom-editor" class="control-section" hidden>
+            <div class="section-title">
+              <span class="section-number">03</span>
+              <h3>Define states</h3>
+            </div>
+            <p class="help">
+              Rules are evaluated from top to bottom. The first matching rule
+              determines a cell's next state; otherwise it stays as it is.
+            </p>
+            <label class="field field-row-spaced">
+              <span>Neighborhood</span>
+              <select id="custom-neighborhood">
+                <option value="moore">Moore (8)</option>
+                <option value="von-neumann">von Neumann (4)</option>
+                <option value="moore-von-neumann">Moore–von Neumann (12)</option>
+                <option value="diagonal">Diagonal von Neumann (4)</option>
+                <option value="h">H-shaped (6)</option>
+                <option value="asymmetric">Asymmetric (6)</option>
+                <option value="imported" disabled>Imported offsets</option>
+              </select>
+            </label>
+            <div id="states" class="state-editor"></div>
+            <div class="button-row">
+              <button id="add-state" class="button" type="button">Add state</button>
+              <button id="remove-state" class="button button-quiet" type="button">Remove last</button>
+            </div>
+
+            <div class="section-title rules-heading">
+              <span class="section-number">04</span>
+              <h3>Define transitions</h3>
+            </div>
+            <div id="rules" class="rule-list"></div>
+            <button id="add-rule" class="button button-wide" type="button">Add transition rule</button>
+          </section>
+
+          <section class="control-section data-section">
+            <div class="section-title">
+              <span class="section-number">+</span>
+              <h3>Save or share</h3>
+            </div>
+            <p class="help">Export a model as JSON, or load a previously saved configuration.</p>
+            <div class="button-row">
+              <button id="export" class="button" type="button">Export JSON</button>
+              <label class="button file-button">
+                Import JSON
+                <input id="import" type="file" accept="application/json,.json">
+              </label>
+            </div>
+          </section>
+        </aside>
+      </section>
+
+      <section class="rule-explainer">
+        <div>
+          <p class="eyebrow">The current rule</p>
+          <h2 id="rule-title">Life's local rules</h2>
+        </div>
+        <p id="rule-summary"></p>
+      </section>
+    </main>
+
+    <footer>
+      <p>Cellular Automata Lab</p>
+      <p>Draw a pattern. Change a rule. Notice what emerges.</p>
+    </footer>
+  </body>
+</html>

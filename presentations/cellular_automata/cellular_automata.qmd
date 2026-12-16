@@ -1,0 +1,907 @@
+---
+title: "Cellular Automata"
+subtitle: "Simple local rules, complex spatial form — in architecture and the city"
+author: "Milan R. Rapaić"
+format:
+  revealjs:
+    theme: [default, theme.scss]
+    width: 1600
+    height: 900
+    margin: 0.07
+    center: false
+    slide-number: c/t
+    progress: true
+    hash: true
+    transition: fade
+    transition-speed: fast
+    background-transition: fade
+    controls: false
+    highlight-style: github
+    code-line-numbers: false
+    preview-links: false
+    menu: false
+    include-after-body:
+      - text: '<script src="deck.js"></script>'
+title-slide-attributes:
+  data-background-image: assets/growth_moore.png
+  data-background-size: "44%"
+  data-background-position: "right 6% center"
+---
+
+## Grown, not drawn {.center}
+
+:::: {.columns}
+::: {.column width="48%"}
+![](assets/growth_moore.png){.pic}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+![](assets/growth_moore_p025.png){.pic}
+:::
+::::
+
+[Both forms started from **one cell** and **one local rule** — no plan, no drawing.]{.caption}
+
+::: notes
+Open with the images before any definitions. Ask: what do you think produced these?
+Left: deterministic growth (Moore neighbourhood, "exactly one neighbour"). Right: the same rule with
+a growth probability of 0.25. Both after 45 steps of `02_basic_growth.py`.
+:::
+
+## The question of this lecture
+
+::: {.statement}
+Can coherent spatial form emerge from **simple, local rules** —
+without a master plan?
+:::
+
+<br>
+
+::: {.fragment .soft}
+Top-down: the designer conceives the whole, then divides it into parts.<br>
+Bottom-up: many local decisions add up to a recognisable whole — **emergence**.
+:::
+
+::: notes
+Conventional design works top-down. Many settlements grew bottom-up. Cellular automata are the
+simplest formal model of bottom-up growth. Caution students that real informal settlements follow
+social, legal and topographic constraints, not a single rule.
+Optional image pair (not included): Le Corbusier's Plan Voisin vs. an aerial view of a medina.
+:::
+
+# History {.divider background-image="assets/eca_90_seed.png" background-size="42%" background-position="right 6% center"}
+
+## Ulam, 1962: growth of figures
+
+:::: {.columns}
+::: {.column width="45%"}
+<br>
+
+Start from **one cell**.
+
+Add a cell whenever it touches **exactly one** existing cell.
+
+Repeat.
+
+<br>
+
+::: {.fragment .accent}
+This is `develop_vonneuman_eq` with *n* = 1 in our script `02_basic_growth.py`.
+:::
+:::
+::: {.column width="55%"}
+![](assets/growth_vonneumann.gif){.pic}
+:::
+::::
+
+::: notes
+Stanisław Ulam (Los Alamos) studied pattern growth on lattices in the 1940s and suggested the
+lattice to John von Neumann. In 1962 he described growth from a seed with the "exactly one
+neighbour" rule — today called the Ulam–Warburton automaton. It is literally one of our rules.
+:::
+
+## von Neumann: a machine that copies itself
+
+:::: {.columns}
+::: {.column width="35%"}
+::: {.big-number}
+29
+:::
+[states per cell]{.soft}
+:::
+::: {.column width="65%"}
+<br>
+
+A two-dimensional cellular automaton containing a **universal constructor** — a pattern that
+builds a copy of itself.
+
+::: {.fragment}
+Designed late 1940s – early 1950s, published after his death (Burks, 1966).
+:::
+
+::: {.fragment .accent}
+Self-reproduction needs only information and local rules.
+:::
+:::
+::::
+
+::: notes
+John von Neumann's self-reproducing automaton. Completed and edited by Arthur Burks:
+*Theory of Self-Reproducing Automata* (1966). Konrad Zuse (1969, *Rechnender Raum*) later
+speculated that physics itself might be a cellular automaton.
+:::
+
+## Conway's Game of Life, 1970
+
+:::: {.columns}
+::: {.column width="55%"}
+Each cell counts its 8 live neighbours *s*:
+
+::: {.fragment}
+**Birth** — an empty cell with *s* = 3 comes alive
+:::
+::: {.fragment}
+**Survival** — a live cell with *s* = 2 or 3 stays alive
+:::
+::: {.fragment}
+**Death** — otherwise: *isolation* (*s* < 2) or *overcrowding* (*s* > 3)
+:::
+
+<br>
+
+::: {.fragment .soft .small}
+A *zero-player game*: the start decides everything.
+:::
+:::
+::: {.column width="45%"}
+![](assets/life_glider.gif){.pic}
+
+[a *glider* — five cells that travel]{.caption}
+:::
+::::
+
+::: notes
+Popularised by Martin Gardner in Scientific American, October 1970. Note the vocabulary —
+isolation, overcrowding, birth — it reads like urban sociology, but it is an analogy only.
+Life is computationally universal (Berlekamp, Conway & Guy, 1982).
+:::
+
+## From noise to structure
+
+:::: {.columns}
+::: {.column width="55%"}
+![](assets/life.gif){.pic}
+:::
+::: {.column width="45%"}
+<br><br>
+
+A random start collapses into
+
+- still lifes
+- oscillators
+- a few gliders
+
+<br>
+
+[`00_game_of_life.py`]{.soft}
+:::
+::::
+
+::: notes
+150 generations from a random 100 × 100 grid. Most of the initial population dies; what remains
+are stable blocks, blinkers and the occasional glider. Cells outside the grid count as dead.
+:::
+
+## Wolfram: 256 one-dimensional worlds
+
+![](assets/rule_30_table.png){fig-align="center" width="92%"}
+
+::: {.columns}
+::: {.column width="50%"}
+A row of cells; each looks at itself and its two neighbours.
+:::
+::: {.column width="50%"}
+2³ = 8 patterns → 2⁸ = **256 rules**. Above: **Rule 30**.
+:::
+:::
+
+::: notes
+Stephen Wolfram, 1983 (Reviews of Modern Physics). Each of the 8 neighbour patterns (top) is mapped
+to the new state of the middle cell (bottom). Reading the bottom row as a binary number,
+00011110 = 30. Time runs downwards: each new row is the next generation.
+:::
+
+## Four classes of behaviour
+
+::: {.gallery .classes style="--cols: 2; width: 74%; margin: 0 auto;"}
+![1 · uniform — Rule 160](assets/eca_160.png)
+
+![2 · periodic — Rule 108](assets/eca_108.png)
+
+![3 · chaotic — Rule 30](assets/eca_30.png)
+
+![4 · complex — Rule 110](assets/eca_110.png)
+:::
+
+
+::: {.fragment .center .soft}
+Class 4 — structure and surprise at the same time. Rule 110 can compute anything (Cook, 2004).
+:::
+
+::: notes
+Wolfram's classification (Physica D, 1984), all started from random rows.
+Class 1 dies out; class 2 freezes into stripes or oscillations; class 3 looks random; class 4
+shows localised structures that move and interact. The classification is qualitative.
+Design reading (an interpretation, not a result): rhythm (2), texture (3), "living" structure (4).
+:::
+
+## Same rule, different start
+
+:::: {.columns}
+::: {.column width="45%"}
+![](assets/eca_90.png){.pic-wide}
+
+[Rule 90 from a random row — class 3]{.caption}
+:::
+::: {.column width="10%"}
+:::
+::: {.column width="45%"}
+![](assets/eca_90_seed.gif){.pic-wide}
+
+[Rule 90 from a single cell — Sierpiński triangle]{.caption}
+:::
+::::
+
+::: notes
+A common mistake (also in many slide decks): Rule 90 is often listed as class 2 because of the
+Sierpiński triangle. From random initial conditions it is class 3. The initial condition matters.
+:::
+
+## A rule on a façade
+
+:::: {.columns}
+::: {.column width="45%"}
+<br>
+
+**Cambridge North station**, UK, 2017
+
+Perforated cladding panels with a **Rule 30** pattern.
+
+<br>
+
+::: {.soft .small}
+The pigmentation of the *Conus textile* shell *resembles* such class-3 patterns.
+:::
+:::
+::: {.column width="55%"}
+![](assets/eca_30_seed.png){.pic-wide}
+
+[Rule 30 from a single cell]{.caption}
+:::
+::::
+
+::: notes
+Add a photograph of the station here (e.g. from Wikimedia Commons, with credit).
+:::
+
+## From physics to cities
+
+::: {.timeline}
+::: {.event}
+[1971]{.year}<br>[Schelling]{.who}<br>[segregation from mild preferences]{.what}
+:::
+::: {.event}
+[1979]{.year}<br>[Tobler]{.who}<br>[*Cellular Geography*]{.what}
+:::
+::: {.event}
+[1985]{.year}<br>[Couclelis]{.who}<br>[CA for micro–macro dynamics]{.what}
+:::
+::: {.event}
+[1993]{.year}<br>[White & Engelen]{.who}<br>[constrained CA, urban land use]{.what}
+:::
+::: {.event}
+[1994]{.year}<br>[Batty & Longley]{.who}<br>[*Fractal Cities*]{.what}
+:::
+::: {.event}
+[1997]{.year}<br>[Clarke et al.]{.who}<br>[SLEUTH urban growth model]{.what}
+:::
+::: {.event}
+[2005]{.year}<br>[Batty]{.who}<br>[*Cities and Complexity*]{.what}
+:::
+:::
+
+::: notes
+Schelling's original model moved agents on a checkerboard — a precursor of both CA and
+agent-based models. Batty (2005) is the source of several course scripts. SLEUTH was first
+applied to the San Francisco Bay Area.
+:::
+
+## … and to architecture
+
+::: {.timeline}
+::: {.event}
+[1995]{.year}<br>[John Frazer]{.who}<br>[*An Evolutionary Architecture* (AA)]{.what}
+:::
+::: {.event}
+[1996]{.year}<br>[Paul Coates et al.]{.who}<br>[3-D CA for architectonic rules]{.what}
+:::
+::: {.event}
+[2002]{.year}<br>[Robert Krawczyk]{.who}<br>[CA generations stacked into form]{.what}
+:::
+::: {.event}
+[2007]{.year}<br>[Herr & Kvan]{.who}<br>[CA in the design process]{.what}
+:::
+:::
+
+<br>
+
+::: {.fragment .soft .small}
+Related but not CA: Christopher Alexander — *Notes on the Synthesis of Form* (1964), *A Pattern Language* (1977).
+:::
+
+# Concepts {.divider background-image="assets/growth_mvn.png" background-size="42%" background-position="right 6% center"}
+
+## Anatomy of a cellular automaton
+
+::: {.cards style="--cols: 5"}
+::: {.card}
+[Lattice]{.card-title}
+a grid of cells
+
+[`SHAPE = (101, 101)`]{.soft}
+:::
+::: {.card}
+[States]{.card-title}
+what a cell can be
+
+[built / empty, age, …]{.soft}
+:::
+::: {.card}
+[Neighbourhood]{.card-title}
+who a cell listens to
+
+[Moore, von Neumann, …]{.soft}
+:::
+::: {.card}
+[Rule]{.card-title}
+the next state from the neighbours
+
+[`develop_*`, `new_value`]{.soft}
+:::
+::: {.card}
+[Boundary]{.card-title}
+what lies beyond the edge
+
+[dead cells, margin, torus]{.soft}
+:::
+:::
+
+<br>
+
+::: {.fragment}
+$$s_{i,j}(t+1) = f\big(s_{i,j}(t),\ \{ s_{u,v}(t) : (u,v) \in N(i,j) \}\big)$$
+:::
+
+::: notes
+Definitions in the literature vary: some list four components (lattice, states, neighbourhood,
+rule) and treat the boundary as part of the lattice. Plus an initial state.
+Lattices need not be square: hexagonal, triangular and irregular (Voronoi, graph) CA exist.
+:::
+
+## Neighbourhoods
+
+::: {.gallery style="--cols: 6"}
+![von Neumann · 4](assets/nb_vonneumann.png)
+
+![Moore · 8](assets/nb_moore.png)
+
+![Moore–von Neumann · 12](assets/nb_mvn.png)
+
+![diagonal · 4](assets/nb_dvn.png)
+
+!["H" · 6](assets/nb_h.png)
+
+![asymmetric · 6](assets/nb_asym.png)
+:::
+
+<br>
+
+::: {.soft .center}
+[■]{style="color:#1c1c1e"} the cell  [■]{.accent} its neighbours
+:::
+
+::: notes
+The first four look the same in every direction (rotation by 90°). "H" distinguishes horizontal
+from vertical. The asymmetric neighbourhood is Moore without the two right-hand corners — the only
+one that treats left and right differently. Directional neighbourhoods are a simple way to encode
+orientation (sun, slope, wind) — an interpretation students can explore.
+:::
+
+## The neighbourhood shapes the form
+
+::: {.gallery style="--cols: 6"}
+![von Neumann](assets/growth_vonneumann.png)
+
+![Moore](assets/growth_moore.png)
+
+![Moore–von Neumann](assets/growth_mvn.png)
+
+![diagonal](assets/growth_dvn.png)
+
+!["H"](assets/growth_h.png)
+
+![asymmetric](assets/growth_asym.png)
+:::
+
+<br>
+
+::: {.center}
+Same rule — *grow if exactly one neighbour is developed* — six different forms.
+:::
+
+::: notes
+All after 45 steps, p = 1. Diamond (Ulam), square ornament, octagon with diagonal "streets",
+checkerboard square (diagonal moves keep the parity of i + j), a square with a different internal
+texture ("H"), and a lopsided form (asymmetric). Avoid quoting fractal dimensions: the often cited
+value ≈ 1.7 belongs to diffusion-limited aggregation, not to these rules.
+:::
+
+## "Exactly" keeps the gaps open
+
+```{.python code-line-numbers="|5"}
+def develop_moore_eq(cells, i, j, n, prob=1):
+    s = (cells[i-1, j-1] + cells[i-1, j] + cells[i-1, j+1]
+         + cells[i, j-1]                 + cells[i, j+1]
+         + cells[i+1, j-1] + cells[i+1, j] + cells[i+1, j+1])
+    return 1 if s == n and rng.random() < prob else 0
+```
+
+:::: {.columns}
+::: {.column width="50%"}
+::: {.fragment}
+**`s == n`** — a cell touching two developed cells can **never** be filled later.
+
+→ porous, ornamental forms
+:::
+:::
+::: {.column width="50%"}
+::: {.fragment}
+**`0 < s <= n`** — up to *n* neighbours allowed.
+
+→ denser infill
+:::
+:::
+::::
+
+::: notes
+In this model developed cells never disappear, so a cell's neighbour count can only grow. Once it
+has two or more developed neighbours, "exactly one" can never become true again — gaps survive.
+Developed cells stay developed (the main loop only updates empty cells).
+:::
+
+## Chance breaks the symmetry
+
+:::: {.columns}
+::: {.column width="48%"}
+![](assets/growth_moore.gif){.pic}
+
+[*p* = 1 — deterministic, crystalline]{.caption}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+![](assets/growth_moore_p025.gif){.pic}
+
+[*p* = 0.25 — each growth succeeds only by chance]{.caption}
+:::
+::::
+
+::: notes
+`PROB` in 02_basic_growth.py. With p < 1 the form loses the symmetry of the neighbourhood and becomes
+irregular and compact.
+:::
+
+## Order of updating matters
+
+:::: {.columns}
+::: {.column width="48%"}
+![](assets/schelling_sync.gif){.pic}
+
+[**synchronous** — everybody decides at once]{.caption}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+![](assets/schelling_inplace.gif){.pic}
+
+[**in place** — row by row, each sees the new neighbours]{.caption}
+:::
+::::
+
+::: notes
+Same initial state, same rule (01_schelling_cell.py, SYNCHRONOUS = True / False). The classical
+CA definition is synchronous (new_cells = cells.copy()). In-place updating is legitimate but the
+row-by-row sweep leaves diagonally stretched clusters and freezes after a few steps.
+:::
+
+## Boundaries: what lies beyond the edge?
+
+::: {.cards style="--cols: 4"}
+::: {.card}
+[Dead cells]{.card-title}
+outside counts as empty
+
+[`00_game_of_life.py`]{.soft}
+:::
+::: {.card}
+[Frozen edge]{.card-title}
+outer ring never updated
+
+[`01_schelling_cell.py`]{.soft}
+:::
+::: {.card}
+[Empty margin]{.card-title}
+growth stops 2 cells before the edge
+
+[`02`, `03`]{.soft}
+:::
+::: {.card}
+[Torus]{.card-title}
+left edge touches the right
+
+[`(i + 1) % rows` — an exercise]{.soft}
+:::
+:::
+
+<br>
+
+::: {.fragment .statement .center}
+A site boundary is a modelling decision.
+:::
+
+# Applications {.divider background-image="assets/schelling_inplace_25.png" background-size="40%" background-position="right 6% center"}
+
+## Three scales
+
+::: {.gallery style="--cols: 3"}
+![**Façade** — 1-D rules as patterns for screens and cladding](assets/eca_30.png)
+
+![**Building** — voxel aggregation; generations stacked as floors](assets/growth_mvn.png)
+
+![**City** — growth, land use, segregation](assets/schelling_inplace_25.png)
+:::
+
+::: notes
+Building scale: Coates (3-D voxel CA), Krawczyk (2-D generations stacked as floors), Frazer.
+Formal precedents that look cellular but were designed conventionally (not by CA): Safdie's
+Habitat 67, Sou Fujimoto's Serpentine Pavilion (2013), MVRDV's Valley (2022).
+:::
+
+## Time as height
+
+::: {.gallery style="--cols: 3"}
+![step 15](assets/aging_p1_15.png)
+
+![step 30](assets/aging_p1_30.png)
+
+![step 60](assets/aging_p1_60.png)
+:::
+
+<br>
+
+::: {.center}
+Read every generation *t* as floor *z = t* — a 2-D automaton becomes a 3-D mass.
+:::
+
+::: notes
+Krawczyk (2002). Rules that keep cells give terraced, growing masses; rules with death (Life,
+aging) give cantilevers and voids that must then be checked structurally.
+:::
+
+## Urban models
+
+::: {.cards style="--cols: 3"}
+::: {.card}
+[Land use]{.card-title}
+transition potential from neighbourhood, suitability, accessibility, zoning
+
+[White & Engelen 1993 · SLEUTH 1997]{.soft}
+:::
+::: {.card}
+[Fractal growth]{.card-title}
+random walkers stick to a cluster → branching forms (dimension ≈ 1.7)
+
+[DLA: Witten & Sander 1981 · Batty & Longley 1994]{.soft}
+:::
+::: {.card}
+[Segregation]{.card-title}
+local preferences → global separation
+
+[Schelling 1971 · `01_schelling_cell.py`]{.soft}
+:::
+:::
+
+<br>
+
+::: {.fragment .soft .center}
+Real urban models are calibrated on maps. Our scripts show mechanisms — they do not predict.
+:::
+
+## Segregation without a segregationist
+
+:::: {.columns}
+::: {.column width="48%"}
+![](assets/schelling_0.png){.pic}
+
+[random mixture]{.caption}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+![](assets/schelling_inplace_25.png){.pic}
+
+[after 25 steps]{.caption}
+:::
+::::
+
+::: notes
+Rule of 01_schelling_cell.py: s = number of neighbours of kind 1 among 8; s ≥ 5 → 1, s ≤ 3 → 0,
+s = 4 → unchanged. Important: this is a *majority* rule (strong preference). Schelling's original
+point was stronger — segregation emerges even when agents only want a minority (e.g. ≥ 1/3) of
+similar neighbours, and move when unsatisfied.
+:::
+
+# Lab {.divider background-image="assets/growth_asym.png" background-size="42%" background-position="right 6% center"}
+
+## The course scripts
+
+| Script | Model | Try |
+|:--|:--|:--|
+| `00_game_of_life.py` | Conway's Game of Life | identify still lifes, oscillators, gliders |
+| `01_schelling_cell.py` | majority-rule segregation | `SYNCHRONOUS = True` |
+| `02_basic_growth.py` | growth from one seed | `RULE`, `N`, `PROB` |
+| `03_basic_growth_aging.py` | growth with aging | `MAX_AGE`, `PROB` |
+| `drafts/field_based_automata.py` | development + potential field | `RHO` |
+| `drafts/local_diffusion_contact.py` | random walkers that settle | `THOLD`, `AGENTS_COUNT` |
+
+<br>
+
+```bash
+uv run python src/cellular_automata/02_basic_growth.py
+```
+
+::: notes
+Every script runs on its own. Parameters are named constants at the top of each file. Closing the
+window stops a run; the final state stays on screen.
+:::
+
+## Three lines to change
+
+```{.python code-line-numbers="3-5"}
+SHAPE = (101, 101)  # number of rows and columns of the grid
+STEPS = 100         # number of time steps
+RULE = develop_moore_eq  # transition rule (any develop_* function)
+N = 1               # neighbour count used by the rule
+PROB = 1.0          # probability of growth when the rule allows it
+```
+
+::: {.cards style="--cols: 3"}
+::: {.card .fragment}
+[`RULE`]{.card-title}
+six neighbourhoods × `_eq` / `_le`
+:::
+::: {.card .fragment}
+[`N`]{.card-title}
+how many neighbours trigger growth
+:::
+::: {.card .fragment}
+[`PROB`]{.card-title}
+1 = crystal, < 1 = organic
+:::
+:::
+
+## Growth that never settles
+
+:::: {.columns}
+::: {.column width="48%"}
+![](assets/aging_p1.gif){.pic}
+
+[*p* = 1]{.caption}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+![](assets/aging_p075.gif){.pic}
+
+[*p* = 0.75]{.caption}
+:::
+::::
+
+::: {.center .small}
+[■]{.accent} new  →  [■]{style="color:#e2a08a"} old  →  empty after `MAX_AGE` = 5 steps
+:::
+
+::: notes
+03_basic_growth_aging.py. The rule sums the *values* of neighbours: a cell is developed when they add
+up to exactly 1 — typically one brand-new neighbour and nothing else. Aging neighbours add to the sum
+and block development until they have died. Urban reading: construction, obsolescence, renewal —
+a metaphor, since real building lifetimes vary.
+:::
+
+## Your turn
+
+```{=html}
+<div class="playground">
+  <canvas id="ca-canvas" width="648" height="648"></canvas>
+  <div class="ca-controls">
+    <label>Neighbourhood
+      <select id="ca-nb">
+        <option value="vonneumann">von Neumann (4)</option>
+        <option value="moore" selected>Moore (8)</option>
+        <option value="mvn">Moore–von Neumann (12)</option>
+        <option value="dvn">diagonal (4)</option>
+        <option value="h">"H" (6)</option>
+        <option value="asym">asymmetric (6)</option>
+        <option value="life">— Game of Life —</option>
+      </select>
+    </label>
+    <label>Condition
+      <select id="ca-cond">
+        <option value="eq">exactly n neighbours</option>
+        <option value="le">1 to n neighbours</option>
+      </select>
+    </label>
+    <label>n
+      <input id="ca-n" type="number" min="1" max="12" value="1">
+    </label>
+    <label>probability p = <span id="ca-p-value">1.00</span>
+      <input id="ca-p" type="range" min="0.05" max="1" step="0.05" value="1">
+    </label>
+    <div class="buttons">
+      <button id="ca-play" class="primary">Play</button>
+      <button id="ca-next">Step</button>
+      <button id="ca-reset">Reset</button>
+      <button id="ca-clear">Clear</button>
+    </div>
+    <div id="ca-step" class="soft">step 0</div>
+    <div class="soft">Click the grid to add or remove cells.<br>
+      <span class="accent">■</span> cells born in the last step</div>
+  </div>
+</div>
+<script src="playground.js" defer></script>
+```
+
+::: notes
+Suggested sequence: Moore exactly 1 (ornament) → p = 0.3 (organic) → "1 to 3" (infill) →
+place several seeds by clicking → asymmetric → Game of Life.
+:::
+
+## Outlook: fields and agents
+
+:::: {.columns}
+::: {.column width="48%"}
+![](assets/field.gif){.pic}
+
+[**field** — waiting at the edge lowers a cell's potential]{.caption}
+:::
+::: {.column width="4%"}
+:::
+::: {.column width="48%"}
+![](assets/diffusion.gif){.pic}
+
+[**agents** — walkers settle where others are]{.caption}
+:::
+::::
+
+::: notes
+drafts/field_based_automata.py: ink = developed, terracotta = potential lost by waiting edge cells
+(pot ← RHO · pot, develop with probability pot). Result: a compact patch with holes.
+drafts/local_diffusion_contact.py (after Batty 2005): 2000 agents jump randomly (terracotta) and
+settle (ink) when at least THOLD = 4 others are nearby. With these parameters: many small,
+scattered clusters — density-driven aggregation, not DLA.
+:::
+
+# Reflection {.divider background-image="assets/growth_dvn.png" background-size="42%" background-position="right 6% center"}
+
+## A diagram is not a building
+
+::: {.cards style="--cols: 4"}
+::: {.card .fragment}
+[Grid]{.card-title}
+orthogonal geometry and its artefacts
+:::
+::: {.card .fragment}
+[Locality]{.card-title}
+a cell cannot see structure, egress or daylight
+:::
+::: {.card .fragment}
+[Meaning]{.card-title}
+"1" is not a room, a core or a plaza
+:::
+::: {.card .fragment}
+[Calibration]{.card-title}
+without data, parameters are arbitrary
+:::
+:::
+
+<br>
+
+::: {.fragment .statement .center}
+CA generate *diagrams*. Architecture begins with interpretation.
+:::
+
+## Beyond pure automata
+
+::: {.cards style="--cols: 3"}
+::: {.card}
+[Fields]{.card-title}
+discrete cells coupled with continuous fields — potential, accessibility, sunlight
+:::
+::: {.card}
+[Evolution]{.card-title}
+a genetic algorithm searches for rules that meet global goals (Frazer 1995)
+:::
+::: {.card}
+[Agents]{.card-title}
+the CA is the slow built fabric; agents are people and decisions (Batty 2005)
+:::
+:::
+
+## Studio exercises
+
+::: {.cards style="--cols: 2"}
+::: {.card}
+[A · Site]{.card-title}
+Mark cells that may never be developed (river, monument, park) in `02_basic_growth.py`.
+How does each neighbourhood flow around them?
+:::
+::: {.card}
+[B · Heritage]{.card-title}
+In `03_basic_growth_aging.py`, cells with ≥ 3 neighbours at a certain age stop aging.
+How does a permanent core change renewal?
+:::
+::: {.card}
+[C · Mixing]{.card-title}
+Add a third, fixed state (public space) to `01_schelling_cell.py`.
+How much of it prevents large homogeneous areas?
+:::
+::: {.card}
+[D · Technicalities]{.card-title}
+A periodic boundary for `00_game_of_life.py`; synchronous vs. in-place in `01`.
+Which results depend on such choices?
+:::
+:::
+
+## References {.references}
+
+::: {.tiny}
+- Batty, M. (2005). *Cities and Complexity*. MIT Press.
+- Batty, M., & Longley, P. (1994). *Fractal Cities*. Academic Press.
+- Berlekamp, E. R., Conway, J. H., & Guy, R. K. (1982). *Winning Ways for Your Mathematical Plays*, Vol. 2. Academic Press.
+- Clarke, K. C., Hoppen, S., & Gaydos, L. (1997). A self-modifying cellular automaton model of historical urbanization in the San Francisco Bay area. *Environment and Planning B*, 24(2), 247–261.
+- Coates, P., Healy, N., Lamb, C., & Voon, W. L. (1996). The use of cellular automata to explore bottom-up architectonic rules. *Eurographics UK*.
+- Cook, M. (2004). Universality in elementary cellular automata. *Complex Systems*, 15(1), 1–40.
+- Couclelis, H. (1985). Cellular worlds. *Environment and Planning A*, 17(5), 585–596.
+- Frazer, J. (1995). *An Evolutionary Architecture*. Architectural Association.
+- Gardner, M. (1970). Mathematical Games: the game of "life". *Scientific American*, 223(4), 120–123.
+- Herr, C. M., & Kvan, T. (2007). Adapting cellular automata to support the architectural design process. *Automation in Construction*, 16(1), 61–69.
+- Krawczyk, R. J. (2002). Architectural interpretation of cellular automata. *Generative Art 2002*.
+- Schelling, T. C. (1971). Dynamic models of segregation. *Journal of Mathematical Sociology*, 1(2), 143–186.
+- Tobler, W. R. (1979). Cellular geography. In Gale & Olsson (Eds.), *Philosophy in Geography*. Reidel.
+- Ulam, S. (1962). On some mathematical problems connected with patterns of growth of figures. *Proc. Symp. Applied Mathematics*, 14. AMS.
+- von Neumann, J. (1966). *Theory of Self-Reproducing Automata* (A. W. Burks, Ed.). University of Illinois Press.
+- White, R., & Engelen, G. (1993). Cellular automata and fractal urban form. *Environment and Planning A*, 25(8), 1175–1199.
+- Witten, T. A., & Sander, L. M. (1981). Diffusion-limited aggregation. *Physical Review Letters*, 47(19), 1400–1403.
+- Wolfram, S. (1983). Statistical mechanics of cellular automata. *Reviews of Modern Physics*, 55(3), 601–644.
+- Wolfram, S. (1984). Universality and complexity in cellular automata. *Physica D*, 10, 1–35.
+- Wolfram, S. (2002). *A New Kind of Science*. Wolfram Media.
+:::
+
+## {#the-end background-image="assets/growth_moore.png" background-size="40%" background-position="right 6% center"}
+
+<br><br><br><br>
+
+::: {.statement}
+One cell.<br>One rule.<br>[Now change it.]{.accent}
+:::
