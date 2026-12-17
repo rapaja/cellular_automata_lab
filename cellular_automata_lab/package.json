@@ -1,0 +1,54 @@
+{
+  "name": "cellular-automata-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A standalone studio for exploring cellular automata",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/engine.test.mjs",
+    "dist": "electron-builder"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rapaja/cellular_automata_lab.git"
+  },
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0"
+  },
+  "overrides": {
+    "tar": "^8.1.9"
+  },
+  "build": {
+    "appId": "com.rapaja.cellularautomatalab",
+    "productName": "Cellular Automata Lab",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "app.mjs",
+      "engine.mjs",
+      "main.cjs",
+      "package.json"
+    ],
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "linux": {
+      "category": "Utility",
+      "target": "AppImage"
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "rapaja",
+      "repo": "cellular_automata_lab"
+    }
+  }
+}
