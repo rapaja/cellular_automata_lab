@@ -16,15 +16,15 @@ optional Electron desktop version uses npm for packaging.
 ## Run the app
 
 1. Install [Node.js LTS](https://nodejs.org/) if it is not already installed.
-2. Open a terminal in this `cellular_automata_lab` directory.
-3. Start a local web server:
+2. From the repository root, start the server in the app directory (the one
+   containing `index.html`):
 
    ```sh
-   npx --yes http-server . -p 8000
+   npx --yes http-server cellular_automata_lab -p 8000
    ```
 
    On first use, `npx` downloads the small web-server utility from npm.
-4. Open <http://localhost:8000> in your browser. Keep the terminal open while
+3. Open <http://localhost:8000> in your browser. Keep the terminal open while
    using the app; press `Ctrl+C` to stop the server.
 
 Serving the directory is necessary because the app uses JavaScript modules.
